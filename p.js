@@ -2231,6 +2231,7 @@ this.prog_timer = setInterval(function () {
       };
 
       this.listener.follow('icons-load', function (data) {
+        try {
         _this.icons = data.icons;
 _this.prog_items = [];
 _this.html.removeClass('iptv-channels--list iptv-channels--big');
@@ -2260,6 +2261,16 @@ if (_view != 'grid') _this.html.addClass('iptv-channels--' + _view);
 
         _this.next();
 
+        setTimeout(function () {
+          try {
+            var el = _this.html && _this.html[0] ? _this.html[0] : (_this.html instanceof Node ? _this.html : null);
+            var n = el ? el.children.length : -1;
+            if (_this.icons && _this.icons.length && n === 0) {
+              __iptvCrash('render-empty', { message: 'карточки не добавились: 0 из ' + _this.icons.length + ' (без исключения)' });
+            }
+          } catch (e) {}
+        }, 1500);
+
         var channel = Pilot.notebook('channel');
 
         if (channel >= 0 && channel < _this.icons.length && !window.cub_iptv_no_autoplay) {
@@ -2270,6 +2281,7 @@ if (_view != 'grid') _this.html.addClass('iptv-channels--' + _view);
             });
           }, 1000);
         }
+        } catch (e) { __iptvCrash('icons-load', e); }
       });
     }
 
@@ -3260,6 +3272,7 @@ li.on('hover:long', function () {
             if (menu.count == 0) return;
 
             var load = function load() {
+              try {
               Pilot.notebook('category', menu.name || 'all');
 
               _this.listener.send('icons-load', {
@@ -3268,6 +3281,7 @@ li.on('hover:long', function () {
                   return a.group == menu.name;
                 }) : data.playlist.channels
               });
+              } catch (e) { __iptvCrash('menu-load', e); }
             };
 
             var toggle = function toggle() {
@@ -5989,11 +6003,40 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
     }
   };
 
+  function __iptvCrash(where, e) {
+    try {
+      var msg = e && e.message ? e.message : String(e);
+      var st = e && e.stack ? String(e.stack).replace(/\n/g, ' | ').slice(0, 260) : '';
+      console.error('IPTV crash [' + where + ']', msg, st);
+      var id = 'iptv-crash-panel';
+      var p = document.getElementById(id);
+      if (!p) {
+        p = document.createElement('div');
+        p.id = id;
+        p.setAttribute('style', 'position:fixed;left:12px;bottom:12px;z-index:99999;max-width:70%;background:rgba(140,20,20,0.94);color:#fff;padding:10px 14px;border-radius:8px;font-size:15px;line-height:1.4;pointer-events:none;white-space:pre-wrap;');
+        (document.body || document.documentElement).appendChild(p);
+      }
+      p.textContent = 'IPTV сбой [' + where + ']: ' + msg + (st ? '\n@ ' + st : '');
+    } catch (e2) {}
+  }
+  function __iptvWatch() {
+    if (window.__iptv_watch_on) return;
+    window.__iptv_watch_on = true;
+    window.addEventListener('error', function (ev) {
+      var e = ev && ev.error ? ev.error : { message: ev && ev.message ? ev.message : String(ev) };
+      __iptvCrash('runtime', e);
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      __iptvCrash('promise', r && r.message ? r : { message: String(r) });
+    });
+  }
+
   function startPlugin() {
     window.plugin_iptv_ready = true;
     var manifest = {
       type: 'video',
-      version: '1.3.7',
+      version: '1.3.8',
       name: 'IPTV',
       description: '',
       component: 'iptv',
@@ -6057,6 +6100,7 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
       $('.menu .menu__list').eq(0).append(button);
       $('body').append(Lampa.Template.get('cub_iptv_style', {}, true));
       try { ModernTheme.apply(); } catch (e) {}
+      try { __iptvWatch(); } catch (e) {}
 
       if (Compat.iptvEnabled()) {
         $('.head .head__action.open--search').addClass('hide');
