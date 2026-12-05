@@ -882,6 +882,13 @@ var Utils = /*#__PURE__*/function () {
       }
       return best;
     },
+    markMerged: function markMerged(ch, arr) {
+      // v1.3.9: merged пишется как НЕenumerable — JSON.stringify (клонирование Lampa)
+      // его не видит, циклическая ошибка исчезает; в памяти ссылки остаются живыми
+      try {
+        Object.defineProperty(ch, 'merged', { value: arr, enumerable: false, configurable: true, writable: true });
+      } catch (e) { ch.merged = arr; }
+    },
     apply: function apply(channels) {
       if (!channels || !channels.length) return channels;
       channels.forEach(function (c) {
@@ -918,13 +925,13 @@ var Utils = /*#__PURE__*/function () {
         var list = groups[base].variants;
         if (list.length === 1) {
           var only = list[0];
-          only.merged = [only];
+          Dedup.markMerged(only, [only]);
           if (only._dedup_orig) only._orig_only = true;
           out.push(only);
           return;
         }
         var main = Dedup.pick(list);
-        main.merged = list.slice();
+        Dedup.markMerged(main, list.slice());
         out.push(main);
       });
       return out;
@@ -991,7 +998,6 @@ var Utils = /*#__PURE__*/function () {
             })["finally"](resolve);
           } else {
             _this.nosuport();
-
             resolve();
           }
         });
@@ -6036,7 +6042,7 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
     window.plugin_iptv_ready = true;
     var manifest = {
       type: 'video',
-      version: '1.3.8',
+      version: '1.3.9',
       name: 'IPTV',
       description: '',
       component: 'iptv',
