@@ -2567,7 +2567,7 @@ var Api = function () {
       value: function toggle() {
         var _this4 = this;
 
-        Lampa.Controller.add('content', {
+        Lampa.Controller.add('iptv_playlist', {
           toggle: function toggle() {
             Lampa.Controller.collectionSet(_this4.html);
             Lampa.Controller.collectionFocus(_this4.last, _this4.html);
@@ -2583,7 +2583,7 @@ var Api = function () {
             Lampa.Activity.backward();
           }
         });
-        Lampa.Controller.toggle('content');
+        Lampa.Controller.toggle('iptv_playlist');
       }
     }, {
       key: "render",
@@ -2940,7 +2940,7 @@ items: (function () {
       value: function toggle() {
         var _this3 = this;
 
-        Lampa.Controller.add('content', {
+        Lampa.Controller.add('iptv_icons', {
           link: this,
           toggle: function toggle() {
             if (_this3.html.find('.selector').length) {
@@ -2964,7 +2964,7 @@ items: (function () {
             _this3.listener.send('back');
           }
         });
-        Lampa.Controller.toggle('content');
+        Lampa.Controller.toggle('iptv_icons');
       }
     }, {
       key: "render",
@@ -3342,7 +3342,7 @@ item.on('hover:focus hover:hover', function () {
       value: function toggle() {
         var _this4 = this;
 
-        Lampa.Controller.add('content', {
+        Lampa.Controller.add('iptv_details', {
           link: this,
           toggle: function toggle() {
             if (_this4.html.find('.selector').length) {
@@ -3373,7 +3373,7 @@ item.on('hover:focus hover:hover', function () {
             _this4.listener.send('back');
           }
         });
-        Lampa.Controller.toggle('content');
+        Lampa.Controller.toggle('iptv_details');
       }
     }, {
       key: "render",
@@ -3800,7 +3800,7 @@ li.on('hover:long', function () {
       value: function toggle() {
         var _this2 = this;
 
-        Lampa.Controller.add('content', {
+        Lampa.Controller.add('iptv_menu', {
           toggle: function toggle() {
             Lampa.Controller.collectionSet(_this2.html);
             Lampa.Controller.collectionFocus(_this2.last, _this2.html);
@@ -3821,7 +3821,7 @@ li.on('hover:long', function () {
             _this2.listener.send('back');
           }
         });
-        Lampa.Controller.toggle('content');
+        Lampa.Controller.toggle('iptv_menu');
       }
     }, {
       key: "render",
@@ -4592,7 +4592,7 @@ value: function build(data) {
         var _this3 = this;
 
         if (this.empty) {
-          Lampa.Controller.add('content', {
+          Lampa.Controller.add('iptv_channels_empty', {
             invisible: true,
             toggle: function toggle() {
               Lampa.Controller.clear();
@@ -4607,7 +4607,7 @@ value: function build(data) {
               _this3.listener.send('playlist-main');
             }
           });
-          Lampa.Controller.toggle('content');
+          Lampa.Controller.toggle('iptv_channels_empty');
         } else this.active.toggle();
       }
     }, {
