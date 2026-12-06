@@ -634,7 +634,7 @@ var Utils =  function () {
       var rx = this.rx;
       this.rules = [
         [rx(['мульт','мультипликац','анимац','картун','картон','kartoon','детск','дети','детям','карусель','дисней','disney','никелодеон','nickelodeon','cartoon','gulli','boomerang','tiji','аниме','малыш','беби','baby','kids','junior','#мама','gametoon']), 'Детские'],
-        [rx(['кинопремьер','кинопоказ','кинокомеди','кинохит','многосерийн','родное кино','наше кино','дом кино','иллюзион','кинозал','киносерия']), 'Кинозалы'],
+        [rx(['кинопремьер','кинопоказ','кинокомеди','кинохит','многосерийн','родное кино','наше кино','дом кино','иллюзион','кинозал','зал [0-9]+','киносерия']), 'Кинозалы'],
         [rx(['кино','фильм','movie','cinema','сериал','синема','tv1000','kino','#высоцкий','рязанов','ностальг']), 'Кино'],
         [rx(['da vinci','вегетариан','космическ','психолог','здоров','загородн','#успех','кто есть кто','#патриот','#ратник','мир вокруг','#орел и решка','драйв','#арсенал','зоопарк','аппетит','журнал','#повар','rt ?док','rt ?doc','discovery','nat ?geo','national geo','animal planet','истори','наук','познан','знани','365 дней','техно','техник','#охот','рыбал','кулинар','готовим','усадьба','#дача','#авто','путешеств','travel','вокруг света','планета','загадки','тайн','природ','животн','explor','documentar','мода','#еда','вкусн']), 'Познавательные'],
         [rx(['espnews']), 'Спорт'],
@@ -665,12 +665,26 @@ var Utils =  function () {
       ];
       return this.hints;
     },
+    kidsRx: /(мульт|анимац|мультипликац|картун|картон|cartoon|kartoon|детск|детям|дети|малыш|беби|baby|kids|дисней|disney|никелодеон|nickelodeon|gulli|boomerang|tiji|карусель|junior|gametoon)/,
+    pornRx: /(порно|porn|xxx|хентай|hentai|эрот|erotic|секс|sex|hustler|playboy|brazzers|venus|private|dorcel|bangbros|blacked)/,
     isAdultGroup: function isAdultGroup(name) {
       var t = (name || '').toLowerCase();
 
       if (/(^|[^а-яёa-z0-9])юмор\s*18\+/.test(t)) return false;
-      if (/(мульт|анимац|картун|картон|cartoon|kartoon|детск|детям|малыш|беби|baby|kids)/.test(t) && !/(порно|porn|xxx|хентай|hentai|эрот|erotic|секс|sex|hustler|playboy|brazzers|venus|private|dorcel|bangbros|blacked)/.test(t)) return false;
+      if (this.kidsRx.test(t) && !this.pornRx.test(t)) return false;
       return /(^|[^а-яёa-z0-9])(18\+|xxx|adult|erotic|porn|порно|эрот|для взрослых|взросл|hustler|playboy|brazzers|venus|private)/.test(t);
+    },
+    isAdultChannel: function isAdultChannel(ch) {
+      var name = ((ch && ch.name) || '').toLowerCase();
+      var group = ((ch && (ch.group || ch._group_original)) || '').toLowerCase();
+
+      if (/(^|[^а-яёa-z0-9])юмор\s*18\+/.test(name)) return false;
+      var adult = /(^|[^а-яёa-z0-9])(18\+|xxx|adult|erotic|porn|порно|эрот|взросл|hustler|playboy|brazzers|venus|private)/.test(name) || this.isAdultGroup(group);
+      if (!adult) return false;
+      var kids = this.kidsRx.test(name);
+      var porn = this.pornRx.test(name);
+      if (kids && !porn) return false;
+      return true;
     },
     classify: function classify(name, hint) {
       var t = (name || '').toLowerCase().replace(/^\s*\d+\s*[.)\-—]+/, ' ').replace(/ hd$| fhd$| uhd$| 4k$/i, '');
@@ -692,7 +706,7 @@ var Utils =  function () {
       for (var i = 0; i < channels.length; i++) {
         var c = channels[i];
         if (c._group_original === undefined) c._group_original = c.group || '';
-        if (this.isAdultGroup(c._group_original) || this.isAdultGroup(c.name)) { c.group = this.adultOf(c.name, c._group_original); continue; }
+        if (this.isAdultChannel({ name: c.name, group: c._group_original })) { c.group = this.adultOf(c.name, c._group_original); continue; }
         if (enabled) c.group = this.classify(c.name, c._group_original) || 'Прочие';
         else c.group = c._group_original;
       }
@@ -707,7 +721,7 @@ var Utils =  function () {
       this.adultRules = [
         [rx(['#lesb', 'lesbian', 'lesbea', 'girlsway', 'euro girls', '#гей', '#gay', '#транс', '#trans']), 'Лесби/Гей/Транс'],
         [rx(['#cams', '#cam', 'webcam', 'web cam', 'xpanded', 'penthouse reality']), 'Веб-камы'],
-        [rx(['hentai', 'хентай', 'cartoon 18', 'vf cartoon', 'аниме 18']), 'Анимация'],
+        [rx(['hentai', 'хентай', 'аниме 18']), 'Анимация'],
         [rx(['dorcel', 'lust cinema', 'cineman', 'grindhouse', 'граиндхаус', 'кино 18', '18 кино', 'tviksel', 'tvixsel']), 'Кино 18+'],
         [rx(['compilation', 'подборка', 'amateurs', 'fap tv']), 'Подборки'],
         [rx(['red tv', 'redxxx', 'red xxx', 'redlight']), 'Red TV'],
@@ -903,7 +917,7 @@ var Utils =  function () {
         var c = channels[i];
         var names = [];
         var native = c._group_original || '';
-        var adult = AutoGroups.isAdultGroup(native) || AutoGroups.isAdultGroup(c.name);
+        var adult = AutoGroups.isAdultChannel({ name: c.name, group: native });
         var auto = c._moved_group || (adult ? AutoGroups.adultOf(c.name, native) : (AutoGroups.classify(c.name, native) || 'Прочие'));
         if (native) names.push(native);
         if (names.indexOf(auto) < 0) names.push(auto);
@@ -973,7 +987,7 @@ var Utils =  function () {
       var hint = orig || group || '';
       var autoEnabled = Compat.field('iptv_auto_groups', true) !== false;
       if (autoEnabled) {
-        if (AutoGroups.isAdultGroup(hint) || Dedup.isAdultCh({ name: name, group: hint })) return AutoGroups.adultOf(name, hint);
+        if (AutoGroups.isAdultChannel({ name: name, group: hint })) return AutoGroups.adultOf(name, hint);
         return AutoGroups.classify(name, hint) || group || 'Прочие';
       }
       return orig || group || 'Прочие';
@@ -1151,7 +1165,7 @@ var Utils =  function () {
       var text = ((ch.name || '') + ' ' + (ch.group || '') + ' ' + (ch._group_original || '')).toLowerCase();
 
       if (/(^|[^а-яёa-z0-9])юмор\s*18\+/.test(text)) return false;
-      if (/(мульт|анимац|картун|картон|cartoon|kartoon|детск|детям|малыш|беби|baby|kids)/.test(text) && !/(порно|porn|xxx|хентай|hentai|эрот|erotic|секс|sex|hustler|playboy|brazzers|venus|private|dorcel|bangbros|blacked)/.test(text)) return false;
+      if (AutoGroups.kidsRx.test(text) && !AutoGroups.pornRx.test(text)) return false;
       return /(^|[\s.\-_(\[\/])(18\+|xxx|adult|erotic|porn|порно|эрот|взросл|взрослые|hustler|playboy|brazzers|venus|private)([\s.\-_)\/\]]|$)/.test(text);
     },
     rank: function rank(ch) {
@@ -5445,9 +5459,11 @@ function parseDate(s) {
               });
             });
 
-            if (Lampa.Processing) {
+            if (Lampa.Processing && typeof Lampa.Processing.push === 'function') {
               Parser.listener.follow('percent', function (data) {
-                Lampa.Processing.push('iptv', data.percent);
+                try {
+                  Lampa.Processing.push('iptv', data.percent);
+                } catch (pe) {}
               });
             }
 
