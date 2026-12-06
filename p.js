@@ -3400,13 +3400,16 @@ item.on('hover:focus hover:hover', function () {
           if (!adult_folder) adult_folder = { name: 'Взрослые', count: 0 };
           if (adult_total > (adult_folder.count || 0)) adult_folder.count = adult_total;
           adult_folder.adult_folder = true;
-          adult_folder.subs = adult_subs;
+          if (adult_subs.length || !adult_folder.subs || !adult_folder.subs.length) adult_folder.subs = adult_subs;
           data.playlist.menu.push(adult_folder);
         }
         _this.adultFolder = adult_folder;
         if (!_this.built_once) {
           _this.built_once = true;
-          if (category && AutoGroups.isAdultSub(category)) _this.adultView = true;
+          if (category && AutoGroups.isAdultSub(category)) {
+            _this.adultView = false;
+            Pilot.notebook('category', '');
+          }
         }
         var first;
         var first_item;
