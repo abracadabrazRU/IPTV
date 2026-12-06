@@ -972,7 +972,7 @@ var Utils =  function () {
       var hint = orig || group || '';
       var autoEnabled = Compat.field('iptv_auto_groups', true) !== false;
       if (autoEnabled) {
-        if (AutoGroups.isAdultGroup(hint) || AutoGroups.isAdultCh({ name: name, group: hint })) return AutoGroups.adultOf(name, hint);
+        if (AutoGroups.isAdultGroup(hint) || Dedup.isAdultCh({ name: name, group: hint })) return AutoGroups.adultOf(name, hint);
         return AutoGroups.classify(name, hint) || group || 'Прочие';
       }
       return orig || group || 'Прочие';
@@ -4201,9 +4201,10 @@ window.cub_iptv_reload = function () {
   }
 };
 window.cub_iptv_rebuild = function () {
-  if (_this.last_data) {
+  if (_this.raw_data || _this.last_data) {
     window.cub_iptv_no_autoplay = true;
-    _this.build(Lampa.Arrays.clone(_this.last_data));
+    if (_this.raw_data) _this.build(JSON.parse(JSON.stringify(_this.raw_data)));
+    else _this.build(Lampa.Arrays.clone(_this.last_data));
   }
 };
       this.html.find('.iptv-content__menu').append(this.menu.render());
@@ -4215,6 +4216,8 @@ window.cub_iptv_rebuild = function () {
 key: "build",
 value: function build(data) {
   this.empty = false;
+  if (this.raw_data) data = JSON.parse(JSON.stringify(this.raw_data));
+  else if (data && !this.last_data) { try { this.raw_data = JSON.parse(JSON.stringify(data)); } catch (e) {} }
   this.last_data = data;
   if (data.playlist && data.playlist.channels) data.playlist.channels = AutoGroups.apply(data.playlist.channels);
 
@@ -4556,7 +4559,10 @@ value: function build(data) {
         var _this4 = this;
 
         this.listener.send('loading');
-        Api.playlist(playlist).then(this.build.bind(this))["catch"](function (e) {
+        Api.playlist(playlist).then(function (d) {
+          _this4.raw_data = JSON.parse(JSON.stringify(d));
+          _this4.build(d);
+        })["catch"](function (e) {
           var msg = '';
           if (typeof e == 'string') msg = e;else if (typeof e.responseJSON !== 'undefined' && e.responseJSON.text) msg = Lampa.Lang.translate('iptv_error_connect') + ': ' + Utils.escape(e.responseJSON.text) + (e.responseJSON.code ? ' [' + e.responseJSON.code + ']' : '');else if (typeof e.status !== 'undefined') msg = Lampa.Lang.translate('iptv_error_connect') + ': [' + e.status + ']' + (e.from_error ? ' [' + e.from_error + ']' : '');else if (typeof e.message !== 'undefined') msg = e.message;
           _this4.empty = Compat.emptyView({
@@ -6401,6 +6407,35 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
       window.start_deep_link = {
         component: 'iptv'
       };
+    }
+
+    if (!window.__iptv_wheel_fix) {
+      window.__iptv_wheel_fix = true;
+      try {
+        if (!Compat.isTV()) {
+          var wheelHandler = function (e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            var zone = t.closest('.iptv-content, .iptv-menu, .iptv-details, .iptv-hud-menu-info');
+            if (!zone) return;
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            var body = t.closest('.scroll__content') || zone.querySelector('.scroll__content');
+            if (!body) return;
+            if (body.scrollHeight > body.clientHeight + 2) {
+              body.scrollTop += e.deltaY;
+            } else {
+              var m = /matrix\(.*?,.*?,.*?,.*?,\s*(-?[\d.]+),\s*(-?[\d.]+)\)/.exec(getComputedStyle(body).transform);
+              var y = m ? parseFloat(m[2]) : 0;
+              var max = Math.max(0, body.scrollHeight - body.clientHeight);
+              y = Math.max(-max, Math.min(0, y - e.deltaY));
+              body.style.transform = 'translateY(' + y + 'px)';
+            }
+          };
+          document.addEventListener('wheel', wheelHandler, { capture: true, passive: false });
+          document.addEventListener('mousewheel', wheelHandler, { capture: true, passive: false });
+        }
+      } catch (e) {}
     }
 
     if (window.appready) add();else {
