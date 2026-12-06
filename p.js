@@ -1128,7 +1128,7 @@
     info: function info(name) {
       var s = String(name || '').toLowerCase().replace(/\s+/g, ' ').trim();
       var shift = 0;
-      var sm = s.match(/(?:^|\s)([+-])(\d{1,2})(?=\s*\(|\$|\s+\b(?:orig|fhd|uhd|4k|hdtv|hd|2160p|1080p|720p|sd)\b)/);
+      var sm = s.match(/(?:^|\s)([+-])(\d{1,2})(?=\s*\(|$|\s+\b(?:orig|fhd|uhd|4k|hdtv|hd|2160p|1080p|720p|sd)\b)/);
       if (sm) {
         var sv = parseInt(sm[2], 10);
         if (sv >= 0 && sv <= 12) {
@@ -1140,8 +1140,8 @@
       var quality = 'normal';
       var isOrig = false;
       var consumed = '';
-      var reTok = /(?:\s*\b(?:orig|fhd|uhd|4k|hdtv|hd|2160p|1080p|720p|sd)\b(?:\s+\d{2,})?)+\s*\$/;
-      var reBr = /\s*\([^()]*\)\s*\$/;
+      var reTok = /(?:\s*\b(?:orig|fhd|uhd|4k|hdtv|hd|2160p|1080p|720p|sd)\b(?:\s+\d{2,})?)+\s*$/;
+      var reBr = /\s*\([^()]*\)\s*$/;
       var guard = 0;
       while (guard++ < 12) {
         var changed = false;
@@ -1155,7 +1155,7 @@
         var bt = brackets.toLowerCase();
         if (/uhd|4k|2160p/.test(bt)) quality = 'uhd';
         else if (/fhd|1080p/.test(bt)) quality = 'fhd';
-        else if (/(^|[^a-z0-9])hd([^a-z0-9]|\$)/.test(bt)) quality = 'hd';
+        else if (/(^|[^a-z0-9])hd([^a-z0-9]|$)/.test(bt)) quality = 'hd';
       }
       var variant = '';
       var vm = consumed.match(/\b(\d{2,})\b/);
@@ -1175,7 +1175,7 @@
           return t;
         });
       }
-      var base = s.trim().replace(/[\s.,;:!\-\u2013\u2014_]+\$/g, '').replace(/\b0+(\d)/g, '\$1');
+      var base = s.trim().replace(/[\s.,;:!\-\u2013\u2014_]+$/g, '').replace(/\b0+(\d)/g, '$1');
       return { base: base, quality: quality, orig: isOrig, shift: shift, variant: variant };
     },
     isAdultCh: function isAdultCh(ch) {
