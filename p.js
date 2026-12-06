@@ -953,7 +953,11 @@ var Utils =  function () {
       var base = this.key(channel);
       if (!base) return;
       var o = this.list();
-      if (!o[base]) o[base] = { name: Utils.clearChannelName(channel.name) || channel.name, group: channel.group || '' };
+      if (!o[base]) o[base] = {
+        name: Utils.clearChannelName(channel.name) || channel.name,
+        group: channel.group || '',
+        orig: channel._group_original || channel.group || ''
+      };
       Compat.set('iptv_hidden_channels', o);
     },
     restore: function restore(base) {
@@ -964,28 +968,72 @@ var Utils =  function () {
     restoreAll: function restoreAll() {
       Compat.set('iptv_hidden_channels', {});
     },
+    groupOf: function groupOf(name, orig, group) {
+      var hint = orig || group || '';
+      var autoEnabled = Compat.field('iptv_auto_groups', true) !== false;
+      if (autoEnabled) {
+        if (AutoGroups.isAdultGroup(hint) || AutoGroups.isAdultCh({ name: name, group: hint })) return AutoGroups.adultOf(name, hint);
+        return AutoGroups.classify(name, hint) || group || 'Прочие';
+      }
+      return orig || group || 'Прочие';
+    },
     showSelect: function showSelect() {
       var o = this.list();
       var keys = Object.keys(o);
       if (!keys.length) return Compat.noty(Lampa.Lang.translate('iptv_hidden_empty'));
-      var items = keys.map(function (k) {
+      var items_by_group = {};
+      var order = [];
+      keys.forEach(function (k) {
         var v = o[k];
-        var title = typeof v == 'string' ? v : ((v && v.group ? v.group + ' \u2014 ' : '') + ((v && v.name) || k));
-        return { title: title, base: k };
+        var name = typeof v == 'string' ? v : ((v && v.name) || k);
+        var orig = (typeof v == 'object' && v && v.orig) || '';
+        var grp = (typeof v == 'object' && v && v.group) || '';
+        var folder = HiddenChannels.groupOf(name, orig, grp);
+        if (!items_by_group[folder]) {
+          items_by_group[folder] = [];
+          order.push(folder);
+        }
+        items_by_group[folder].push({ title: name, base: k });
       });
-      items.unshift({ title: Lampa.Lang.translate('iptv_hidden_restore_all') + ' (' + keys.length + ')', restoreall: true });
+      var idx = {};
+      for (var i = 0; i < AutoGroups.order.length; i++) idx[AutoGroups.order[i]] = i;
+      order.sort(function (a, b) {
+        var ao = AutoGroups.isAdultSub(a) ? 10000 + AutoGroups.adultOrderIdx(a) : (AutoGroups.isAdultGroup(a) ? 9999 : (idx[a] !== undefined ? idx[a] : 900));
+        var bo = AutoGroups.isAdultSub(b) ? 10000 + AutoGroups.adultOrderIdx(b) : (AutoGroups.isAdultGroup(b) ? 9999 : (idx[b] !== undefined ? idx[b] : 900));
+        if (ao !== bo) return ao - bo;
+        return a < b ? -1 : a > b ? 1 : 0;
+      });
+      var fitems = order.map(function (folder) {
+        return { title: folder, sub: Lampa.Lang.translate('iptv_cats_count') + ': ' + items_by_group[folder].length, folder: folder };
+      });
+      fitems.unshift({ title: Lampa.Lang.translate('iptv_hidden_restore_all') + ' (' + keys.length + ')', restoreall: true });
       Lampa.Select.show({
         title: Lampa.Lang.translate('iptv_hidden_title'),
-        items: items,
+        items: fitems,
         onSelect: function onSelect(sel) {
           if (sel.restoreall) {
             HiddenChannels.restoreAll();
             Compat.noty(Lampa.Lang.translate('iptv_hidden_restored_all_noty'));
-          } else {
-            HiddenChannels.restore(sel.base);
-            Compat.noty(Lampa.Lang.translate('iptv_hidden_restored_noty'));
+            if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
+            return;
           }
-          if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
+          var list = items_by_group[sel.folder].slice();
+          var citems = list.slice();
+          if (list.length > 1) citems.unshift({ title: Lampa.Lang.translate('iptv_hidden_restore_folder') + ' (' + list.length + ')', restorefolder: true });
+          Lampa.Select.show({
+            title: sel.folder,
+            items: citems,
+            onSelect: function onSelect(sel2) {
+              if (sel2.restorefolder) {
+                list.forEach(function (it) { HiddenChannels.restore(it.base); });
+              } else {
+                HiddenChannels.restore(sel2.base);
+              }
+              Compat.noty(Lampa.Lang.translate('iptv_hidden_restored_noty'));
+              if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
+            },
+            onBack: function onBack() {}
+          });
         },
         onBack: function onBack() {}
       });
@@ -2758,7 +2806,7 @@ items: (function () {
       _this2.toggle();
       QualityPref.set(element._dedup_base, sel.url == element.url ? '' : sel.url);
       Compat.noty(Lampa.Lang.translate('iptv_quality_changed'));
-      Filters.reload();
+      if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
     },
     onBack: _this2.toggle.bind(_this2)
   });
@@ -2777,14 +2825,14 @@ items: (function () {
         ShiftPref.set(element._dedup_base, sel.shift);
       }
       Compat.noty(Lampa.Lang.translate('iptv_shift_changed'));
-      Filters.reload();
+      if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
     },
     onBack: _this2.toggle.bind(_this2)
   });
 } else if (a.type == 'hch') {
   HiddenChannels.hide(element);
   Compat.noty(Lampa.Lang.translate('iptv_channel_hidden_noty'));
-  Filters.reload();
+  if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
 } else if (a.type == 'move') {
   var targets = [Lampa.Lang.translate('iptv_move_auto')].concat(AutoGroups.order.slice(1));
   var srcg = element._group_original || '';
@@ -6089,6 +6137,7 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
   iptv_cats_title: { ru: 'Категории', en: 'Categories' },
   iptv_cats_count: { ru: 'Каналов', en: 'Channels' },
   iptv_cats_empty: { ru: 'Откройте плейлист, чтобы увидеть категории', en: 'Open a playlist to see categories' },
+  iptv_hidden_restore_folder: { ru: 'Показать все из папки', en: 'Show all in folder' },
   iptv_hidden_restore_all: { ru: 'Показать все скрытые', en: 'Show all hidden' },
   iptv_hidden_restored_noty: { ru: 'Канал возвращён', en: 'Channel restored' },
   iptv_hidden_restored_all_noty: { ru: 'Все скрытые каналы возвращены', en: 'All hidden channels restored' },
