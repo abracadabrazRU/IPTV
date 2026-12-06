@@ -587,28 +587,51 @@ var Utils =  function () {
       });
       return result;
     },
-    sortNumber: function sortNumber(channel) {
-      var match = (channel.name || '').match(/^\s*(\d+)/);
-      return match ? parseInt(match[1], 10) : 999999;
+    naturalCmp: function naturalCmp(an, bn) {
+      an = an || '';
+      bn = bn || '';
+      var ac = /^[\u0400-\u04FF]/.test(an) ? 0 : 1;
+      var bc = /^[\u0400-\u04FF]/.test(bn) ? 0 : 1;
+      if (ac !== bc) return ac - bc;
+      if (ac === 0 && an.localeCompare) {
+        var lc = an.localeCompare(bn, 'ru');
+        if (lc !== 0) return lc;
+      }
+      var ia = 0, ib = 0;
+      while (ia < an.length && ib < bn.length) {
+        var ca = an.charAt(ia), cb = bn.charAt(ib);
+        var da = /[0-9]/.test(ca), db = /[0-9]/.test(cb);
+        if (da && db) {
+          var na = an.slice(ia).match(/[0-9]+/)[0];
+          var nb = bn.slice(ib).match(/[0-9]+/)[0];
+          var va = parseInt(na, 10), vb = parseInt(nb, 10);
+          if (va !== vb) return va < vb ? -1 : 1;
+          ia += na.length; ib += nb.length;
+        } else {
+          if (ca !== cb) return ca < cb ? -1 : 1;
+          ia++; ib++;
+        }
+      }
+      var ra = an.length - ia, rb = bn.length - ib;
+      if (ra !== rb) return ra < rb ? -1 : 1;
+      return 0;
     },
     sort: function sort(list) {
       var type = Compat.field('iptv_channel_sort', 'name');
       if (type == 'name') {
         list.sort(function (a, b) {
-          var an = (a.name || '').toLowerCase();
-          var bn = (b.name || '').toLowerCase();
-          var ac = /^[\u0400-\u04FF]/.test(an) ? 0 : 1;
-          var bc = /^[\u0400-\u04FF]/.test(bn) ? 0 : 1;
-          if (ac !== bc) return ac - bc;
-          if (ac === 0 && an.localeCompare) {
-            var lc = an.localeCompare(bn, 'ru');
-            if (lc !== 0) return lc;
-            return an < bn ? -1 : an > bn ? 1 : 0;
-          }
-          return an < bn ? -1 : an > bn ? 1 : 0;
+          return Filters.naturalCmp((a.name || '').toLowerCase(), (b.name || '').toLowerCase());
         });
-      } else if (type == 'number') {
-        list.sort(function (a, b) { return Filters.sortNumber(a) - Filters.sortNumber(b); });
+      } else if (type == 'hd') {
+        list.sort(function (a, b) {
+          return (Filters.isHD(b) ? 1 : 0) - (Filters.isHD(a) ? 1 : 0);
+        });
+      } else if (type == 'hd_alpha') {
+        list.sort(function (a, b) {
+          var ha = Filters.isHD(a) ? 0 : 1, hb = Filters.isHD(b) ? 0 : 1;
+          if (ha !== hb) return ha - hb;
+          return Filters.naturalCmp((a.name || '').toLowerCase(), (b.name || '').toLowerCase());
+        });
       }
       return list;
     },
@@ -2660,7 +2683,7 @@ var Icons =  function () {
         if (Compat.premium() && sort_type !== 'add') {
           this.icons.sort(function (a, b) {
             if (sort_type == 'name') {
-              return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+              return Filters.naturalCmp(String(a.name || '').toLowerCase(), String(b.name || '').toLowerCase());
             } else if (sort_type == 'view') {
               var va = a.view || 0;
               var vb = b.view || 0;
@@ -4975,7 +4998,6 @@ value: function build(data) {
                 break;
               }
             }
-
             h && p(c + 131072);
 
             for (var K = (1 << F) - 1, Q = (1 << x) - 1, V = d;; V = d) {
@@ -5783,7 +5805,8 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
       values: {
         "default": '#{iptv_param_sort_default}',
         name: '#{iptv_param_sort_alphabet}',
-        number: '#{iptv_param_sort_number}'
+        hd: '#{iptv_param_sort_hd}',
+        hd_alpha: '#{iptv_param_sort_hd_alpha}'
       },
       "default": 'name'
     },
@@ -6139,7 +6162,8 @@ status.find('.settings-param__value').text(Lampa.Lang.translate('iptv_guide_stat
   iptv_param_channel_sort: { ru: 'Порядок каналов', en: 'Channels order' },
   iptv_param_sort_default: { ru: 'Как в плейлисте', en: 'As in playlist' },
   iptv_param_sort_alphabet: { ru: 'По алфавиту', en: 'Alphabetical' },
-  iptv_param_sort_number: { ru: 'По номеру', en: 'By number' },
+  iptv_param_sort_hd: { ru: 'Сначала HD', en: 'HD first' },
+  iptv_param_sort_hd_alpha: { ru: 'Сначала HD + алфавит', en: 'HD first + alphabetical' },
   iptv_param_auto_groups: { ru: 'Автоматические категории', en: 'Auto categories' },
   iptv_param_adult_subgroups: { ru: 'Подкатегории во «Взрослых»', en: 'Adult subcategories' },
   iptv_playlist_text_playlist: { ru: 'Текстовый плейлист', en: 'Text playlist' },
