@@ -591,20 +591,18 @@ var Utils = function () {
     naturalCmp: function naturalCmp(an, bn) {
       an = an || '';
       bn = bn || '';
-      var ac = /^[\u0400-\u04FF]/.test(an) ? 0 : 1;
-      var bc = /^[\u0400-\u04FF]/.test(bn) ? 0 : 1;
+      var ae = String(an).replace(/\u0451/g, '\u0435');
+      var be = String(bn).replace(/\u0451/g, '\u0435');
+      var ac = /^[\u0400-\u04FF]/.test(ae) ? 0 : 1;
+      var bc = /^[\u0400-\u04FF]/.test(be) ? 0 : 1;
       if (ac !== bc) return ac - bc;
-      if (ac === 0 && an.localeCompare) {
-        var lc = an.localeCompare(bn, 'ru');
-        if (lc !== 0) return lc;
-      }
       var ia = 0, ib = 0;
-      while (ia < an.length && ib < bn.length) {
-        var ca = an.charAt(ia), cb = bn.charAt(ib);
+      while (ia < ae.length && ib < be.length) {
+        var ca = ae.charAt(ia), cb = be.charAt(ib);
         var da = /[0-9]/.test(ca), db = /[0-9]/.test(cb);
         if (da && db) {
-          var na = an.slice(ia).match(/[0-9]+/)[0];
-          var nb = bn.slice(ib).match(/[0-9]+/)[0];
+          var na = ae.slice(ia).match(/[0-9]+/)[0];
+          var nb = be.slice(ib).match(/[0-9]+/)[0];
           var va = parseInt(na, 10), vb = parseInt(nb, 10);
           if (va !== vb) return va < vb ? -1 : 1;
           ia += na.length; ib += nb.length;
@@ -613,7 +611,7 @@ var Utils = function () {
           ia++; ib++;
         }
       }
-      var ra = an.length - ia, rb = bn.length - ib;
+      var ra = ae.length - ia, rb = be.length - ib;
       if (ra !== rb) return ra < rb ? -1 : 1;
       return 0;
     },
@@ -1142,28 +1140,34 @@ var Utils = function () {
           s = (s.slice(0, sm.index) + ' ' + s.slice(sm.index + sm[0].length)).replace(/\s+/g, ' ').trim();
         }
       }
-      var bracket = '';
+      var brackets = '';
       var quality = 'normal';
-      var bm = s.match(/\s*\([^)]*\)\s*$/);
-      if (bm) {
-        bracket = bm[0].replace(/\s+/g, ' ').trim();
-        s = s.slice(0, bm.index).trim();
-        if (quality === 'normal') {
-          var bt = bracket.toLowerCase();
-          if (/uhd|4k|2160p/.test(bt)) quality = 'uhd';
-          else if (/fhd|1080p/.test(bt)) quality = 'fhd';
-          else if (/(^|[^a-z0-9])hd([^a-z0-9]|$)/.test(bt)) quality = 'hd';
-        }
-      }
       var isOrig = false;
       var consumed = '';
       var reTok = /(?:\s*\b(?:orig|fhd|uhd|4k|hdtv|hd|2160p|1080p|720p|sd)\b(?:\s+\d{2,})?)+\s*$/;
+      var reBr = /\s*\([^()]*\)\s*$/;
       var guard = 0;
       while (guard++ < 12) {
+        var changed = false;
         var tm = s.match(reTok);
-        if (!tm) break;
-        consumed = tm[0] + consumed;
-        s = s.slice(0, tm.index).trim();
+        if (tm) {
+          consumed = tm[0] + consumed;
+          s = s.slice(0, tm.index).trim();
+          changed = true;
+        }
+        var bm = s.match(reBr);
+        if (bm) {
+          brackets = bm[0].trim() + ' ' + brackets;
+          s = s.slice(0, bm.index).trim();
+          changed = true;
+        }
+        if (!changed) break;
+      }
+      if (quality === 'normal' && brackets) {
+        var bt = brackets.toLowerCase();
+        if (/uhd|4k|2160p/.test(bt)) quality = 'uhd';
+        else if (/fhd|1080p/.test(bt)) quality = 'fhd';
+        else if (/(^|[^a-z0-9])hd([^a-z0-9]|$)/.test(bt)) quality = 'hd';
       }
       var variant = '';
       var vm = consumed.match(/\b(\d{2,})\b/);
@@ -1183,7 +1187,7 @@ var Utils = function () {
           return t;
         });
       }
-      var base = s.trim();
+      var base = s.trim().replace(/[\s.,;:!\-\u2013\u2014_]+$/g, '').replace(/\b0+(\d)/g, '$1');
       return { base: base, quality: quality, orig: isOrig, shift: shift, variant: variant };
     },
     isAdultCh: function isAdultCh(ch) {
@@ -4725,24 +4729,42 @@ value: function build(data) {
       }
 
       this.background();
-      Lampa.Controller.add('content', {
-        invisible: true,
-        toggle: function toggle() {
-          if (_this2.active) _this2.active.toggle();else {
-            Lampa.Controller.collectionSet(html);
-            Lampa.Controller.collectionFocus(false, html);
+      var _wakeActive = function _wakeActive(dir) {
+        if (!_this2.active || !_this2.active.toggle) return;
+        _this2.active.toggle();
+        try {
+          var act = Lampa.Controller.enabled();
+          var ctrl = act && (act.controller || act);
+          if (ctrl && !ctrl.__iptvFallback && typeof ctrl[dir] === 'function') ctrl[dir]();
+        } catch (e) {}
+      };
+      if (!this.active) {
+        Lampa.Controller.add('content', {
+          invisible: true,
+          __iptvFallback: true,
+          toggle: function toggle() {
+            if (_this2.active) _this2.active.toggle();else {
+              Lampa.Controller.collectionSet(html);
+              Lampa.Controller.collectionFocus(false, html);
+            }
+          },
+          left: function left() {
+            Lampa.Controller.toggle('menu');
+          },
+          up: function up() {
+            Lampa.Controller.toggle('head');
+          },
+          down: function down() {
+            _wakeActive('down');
+          },
+          right: function right() {
+            _wakeActive('right');
+          },
+          back: function back() {
+            Lampa.Activity.backward();
           }
-        },
-        left: function left() {
-          Lampa.Controller.toggle('menu');
-        },
-        up: function up() {
-          Lampa.Controller.toggle('head');
-        },
-        back: function back() {
-          Lampa.Activity.backward();
-        }
-      });
+        });
+      }
       Lampa.Controller.toggle('content');
     };
 
