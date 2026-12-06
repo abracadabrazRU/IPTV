@@ -2943,10 +2943,11 @@ items: (function () {
         Lampa.Controller.add('iptv_icons', {
           link: this,
           toggle: function toggle() {
-            console.log('[IPTV][diag] icons.toggle, tiles:', _this3.html.find('.selector').length);
-            if (_this3.html.find('.selector').length) {
-              Lampa.Controller.collectionSet(_this3.html);
-              Lampa.Controller.collectionFocus(_this3.last, _this3.html);
+            var tiles = $(_this3.html).find('.selector');
+            console.log('[IPTV][diag] icons.toggle, tiles:', tiles.length);
+            if (tiles.length) {
+              Lampa.Controller.collectionSet($(_this3.html));
+              Lampa.Controller.collectionFocus(_this3.last, $(_this3.html));
             } else _this3.listener.send('toggle', 'menu');
           },
           left: function left() {
@@ -3346,9 +3347,11 @@ item.on('hover:focus hover:hover', function () {
         Lampa.Controller.add('iptv_details', {
           link: this,
           toggle: function toggle() {
-            if (_this4.html.find('.selector').length) {
-              Lampa.Controller.collectionSet(_this4.html);
-              Lampa.Controller.collectionFocus(false, _this4.html);
+            var tiles = $(_this4.html).find('.selector');
+            console.log('[IPTV][diag] details.toggle, tiles:', tiles.length);
+            if (tiles.length) {
+              Lampa.Controller.collectionSet($(_this4.html));
+              Lampa.Controller.collectionFocus(false, $(_this4.html));
             } else _this4.listener.send('toggle', 'icons');
           },
           left: function left() {
@@ -3995,9 +3998,9 @@ li.on('hover:long', function () {
         return newUrl;
       }
     }]);
-
     return Url;
   }();
+
   var HUDMenu = function () {
     function HUDMenu(listener, channel) {
       _classCallCheck(this, HUDMenu);
