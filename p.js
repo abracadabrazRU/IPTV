@@ -845,7 +845,10 @@ var Utils = function () {
       } catch (e) {}
     },
     loadPlaylist: function loadPlaylist(id) {
-      return this.enabled() ? Compat.object('iptv_sync_playlist_' + id) : null;
+      if (!this.enabled()) return null;
+      var o = Compat.object('iptv_sync_playlist_' + id);
+      for (var k in o) return o;
+      return null;
     },
     check: function check() {
       var stored_f = Compat.array('iptv_favorite_channels');
@@ -2081,7 +2084,8 @@ var Api = function () {
             var sync_params = Sync.loadParams(id);
             if (sync_params) Lampa.Arrays.extend(params, sync_params);
             var sync_playlist = Sync.loadPlaylist(id);
-            if (!playlist && sync_playlist) return resolve(sync_playlist);
+            var sync_valid = sync_playlist && (sync_playlist.playlist ? !!sync_playlist.playlist.channels : !!(sync_playlist.channels || sync_playlist.menu));
+            if (!playlist && sync_valid) return resolve(sync_playlist);
 
             if (data.text) {
               var parsed = parseM3UString(data.text);
@@ -3461,6 +3465,10 @@ item.on('hover:focus hover:hover', function () {
       value: function build(data) {
         var _this = this;
 
+        if (!data || !data.playlist) throw new Error('IPTV: структура плейлиста повреждена');
+        if (!Array.isArray(data.playlist.menu)) data.playlist.menu = [];
+        if (!Array.isArray(data.playlist.channels)) data.playlist.channels = [];
+
         this.menu.empty();
         var search_item = {
           name: Lampa.Lang.translate('search'),
@@ -3990,7 +3998,6 @@ li.on('hover:long', function () {
       this.original = channel.original;
       this.html = document.createElement('div');
     }
-
     _createClass(HUDMenu, [{
       key: "create",
       value: function create() {
