@@ -2943,6 +2943,7 @@ items: (function () {
         Lampa.Controller.add('iptv_icons', {
           link: this,
           toggle: function toggle() {
+            console.log('[IPTV][diag] icons.toggle, tiles:', _this3.html.find('.selector').length);
             if (_this3.html.find('.selector').length) {
               Lampa.Controller.collectionSet(_this3.html);
               Lampa.Controller.collectionFocus(_this3.last, _this3.html);
@@ -3809,7 +3810,16 @@ li.on('hover:long', function () {
             Lampa.Controller.toggle('menu');
           },
           right: function right() {
-            _this2.listener.send('toggle', 'icons');
+            console.log('[IPTV][diag] menu.right');
+            var li = _this2.menu && _this2.menu.find('.focus');
+            if (!li) li = _this2.last;
+            if (li && Lampa.Utils && Lampa.Utils.trigger) {
+              console.log('[IPTV][diag] menu.right -> hover:enter');
+              Lampa.Utils.trigger(li, 'hover:enter');
+            } else {
+              console.log('[IPTV][diag] menu.right -> fallback toggle icons');
+              _this2.listener.send('toggle', 'icons');
+            }
           },
           up: function up() {
             if (Navigator.canmove('up')) Navigator.move('up');else Lampa.Controller.toggle('head');
@@ -3988,7 +3998,6 @@ li.on('hover:long', function () {
 
     return Url;
   }();
-
   var HUDMenu = function () {
     function HUDMenu(listener, channel) {
       _classCallCheck(this, HUDMenu);
@@ -3998,6 +4007,7 @@ li.on('hover:long', function () {
       this.original = channel.original;
       this.html = document.createElement('div');
     }
+
     _createClass(HUDMenu, [{
       key: "create",
       value: function create() {
@@ -4248,6 +4258,7 @@ li.on('hover:long', function () {
       this.icons = new Icons(this.inner_listener);
       this.details = new Details(this.inner_listener);
       this.inner_listener.follow('toggle', function (name) {
+        console.log('[IPTV][diag] channels toggle ->', name);
         _this[name].toggle();
 
         _this.active = _this[name];
