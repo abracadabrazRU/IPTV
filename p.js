@@ -3328,6 +3328,11 @@ item.on('hover:focus hover:hover', function () {
       });
       if (!window.iptv_mobile) this.scroll.minus();
       this.scroll.append(this.html);
+      this.adultView = false;
+      this.adultFolder = null;
+      this.suppress_pilot = false;
+      this.folderFocusPending = false;
+      this.built_once = false;
     }
 
     _createClass(Menu, [{
@@ -3371,6 +3376,38 @@ item.on('hover:focus hover:hover', function () {
           count: favorites.length,
           favorites: true
         });
+        var adult_folder = null;
+        var adult_subs = [];
+        data.playlist.menu = data.playlist.menu.filter(function (m) {
+          if (m.favorites || m.search) return true;
+          if (AutoGroups.isAdultSub(m.name)) {
+            m.adult_sub = true;
+            m.display = String(m.name).replace(/^Взрослые · /, '');
+            adult_subs.push(m);
+            return false;
+          }
+          if (m.name == 'Взрослые') {
+            adult_folder = m;
+            return false;
+          }
+          return true;
+        });
+        if (adult_folder || adult_subs.length) {
+          var adult_total = 0;
+          adult_subs.forEach(function (s) {
+            adult_total += s.count || 0;
+          });
+          if (!adult_folder) adult_folder = { name: 'Взрослые', count: 0 };
+          if (adult_total > (adult_folder.count || 0)) adult_folder.count = adult_total;
+          adult_folder.adult_folder = true;
+          adult_folder.subs = adult_subs;
+          data.playlist.menu.push(adult_folder);
+        }
+        _this.adultFolder = adult_folder;
+        if (!_this.built_once) {
+          _this.built_once = true;
+          if (category && AutoGroups.isAdultSub(category)) _this.adultView = true;
+        }
         var first;
         var first_item;
         var pilot;
@@ -3383,15 +3420,23 @@ item.on('hover:focus hover:hover', function () {
           this.menu.append(mobile_search_button);
         }
 
-        data.playlist.menu.forEach(function (menu) {
-          if (menu.count == 0 && !(menu.favorites || menu.search)) return;
+        var renderList = data.playlist.menu;
+        if (_this.adultView && _this.adultFolder && _this.adultFolder.subs && _this.adultFolder.subs.length) {
+          renderList = [{
+            name: '← Назад',
+            adult_back: true,
+            count: 0
+          }].concat(_this.adultFolder.subs);
+        }
+        renderList.forEach(function (menu) {
+          if (menu.count == 0 && !(menu.favorites || menu.search || menu.adult_back)) return;
           var li = document.createElement('div');
           var co = document.createElement('span');
           var nm = document.createElement('div');
           var ic = document.createElement('div');
           li.addClass('iptv-menu__list-item selector');
           ic.addClass('iptv-menu__list-item-icon');
-          nm.text(Utils.clearMenuName(menu.name || Lampa.Lang.translate('iptv_all_channels')));
+          nm.text(Utils.clearMenuName(menu.adult_sub && menu.display ? menu.display : menu.name || Lampa.Lang.translate('iptv_all_channels')));
           co.text(menu.count);
           li.append(ic);
           li.append(nm);
@@ -3400,7 +3445,11 @@ item.on('hover:focus hover:hover', function () {
           if (menu.favorites) icon_name = 'fav';
           if (menu.search) icon_name = 'searched';
           if (!menu.name) icon_name = 'all';
+          if (menu.adult_folder) icon_name = 'adult';
+          if (menu.adult_back) icon_name = 'back';
           ic.append(Lampa.Template.js('cub_iptv_icon_' + icon_name));
+          if (menu.adult_folder) _this.folderLi = li;
+          if (menu.adult_back) _this.backLi = li;
 
           if (menu.favorites) {
             li.addClass('favorites--menu-item');
@@ -3427,11 +3476,11 @@ item.on('hover:focus hover:hover', function () {
               first_item = li;
             }
 
-            if (menu.name) {
+            if (menu.name && !menu.adult_back) {
               var updateIcon = function updateIcon() {
                 ic.empty();
                 var ilock = Locked.find(Locked.format('group', menu.name)) || (AutoGroups.isAdultGroup(menu.name) && Lampa.Storage.get('parental_control', false) === true);
-                ic.append(Lampa.Template.js('cub_iptv_icon_' + (ilock ? 'lock' : 'group')));
+                ic.append(Lampa.Template.js('cub_iptv_icon_' + (ilock ? 'lock' : (menu.adult_folder ? 'adult' : 'group'))));
               };
 
               updateIcon();
@@ -3517,7 +3566,7 @@ li.on('hover:long', function () {
     onBack: _this.toggle.bind(_this)
   });
 });
-            } else if (!menu.favorites && !menu.search) {
+            } else if (!menu.favorites && !menu.search && !menu.adult_back) {
   li.on('hover:long', function () {
     var hidden = HiddenGroups.list();
     if (!hidden.length) {
@@ -3540,7 +3589,26 @@ li.on('hover:long', function () {
           }
 
           li.on('hover:enter', function () {
+            if (menu.adult_back) {
+              setTimeout(function () {
+                _this.adultView = false;
+                _this.folderFocusPending = true;
+                _this.suppress_pilot = false;
+                _this.build(data);
+                _this.toggle();
+              }, 10);
+              return;
+            }
             if (menu.count == 0) return;
+            if (menu.adult_folder) {
+              setTimeout(function () {
+                _this.adultView = true;
+                _this.suppress_pilot = true;
+                _this.build(data);
+                _this.toggle();
+              }, 10);
+              return;
+            }
 
             var load = function load() {
               try {
@@ -3600,7 +3668,15 @@ li.on('hover:long', function () {
 
           _this.menu.append(li);
         });
-        if (pilot) Lampa.Utils.trigger(pilot, 'hover:enter');else if (first) Lampa.Utils.trigger(first, 'hover:enter');
+        if (_this.suppress_pilot) {
+          _this.suppress_pilot = false;
+          if (_this.backLi) Lampa.Utils.trigger(_this.backLi, 'hover:focus');
+        } else if (_this.folderFocusPending) {
+          _this.folderFocusPending = false;
+          if (_this.folderLi) Lampa.Utils.trigger(_this.folderLi, 'hover:focus');else if (first) Lampa.Utils.trigger(first, 'hover:focus');
+        } else if (_this.adultView && _this.backLi) {
+          Lampa.Utils.trigger(_this.backLi, 'hover:focus');
+        } else if (pilot) Lampa.Utils.trigger(pilot, 'hover:enter');else if (first) Lampa.Utils.trigger(first, 'hover:enter');
       }
     }, {
       key: "toggle",
@@ -5389,6 +5465,8 @@ Guide.matchChannel = function (names) {
     Lampa.Template.add('cub_iptv_icon_group', "\n        <svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 512 512\" xml:space=\"preserve\">\n            <path fill=\"currentColor\" d=\"M478.354,146.286H33.646c-12.12,0-21.943,9.823-21.943,21.943v321.829c0,12.12,9.823,21.943,21.943,21.943h444.709\n                c12.12,0,21.943-9.823,21.943-21.943V168.229C500.297,156.109,490.474,146.286,478.354,146.286z M456.411,468.114H55.589V190.171\n                h400.823V468.114z\"></path>\n            <path fill=\"currentColor\" d=\"M441.783,73.143H70.217c-12.12,0-21.943,9.823-21.943,21.943c0,12.12,9.823,21.943,21.943,21.943h371.566\n                c12.12,0,21.943-9.823,21.943-21.943C463.726,82.966,453.903,73.143,441.783,73.143z\"></path>\n            <path fill=\"currentColor\" d=\"M405.211,0H106.789c-12.12,0-21.943,9.823-21.943,21.943c0,12.12,9.823,21.943,21.943,21.943h298.423\n                c12.12,0,21.943-9.823,21.943-21.943C427.154,9.823,417.331,0,405.211,0z\"></path>\n        </svg>\n    ");
     Lampa.Template.add('cub_iptv_icon_searched', "\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n            <circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" stroke=\"currentColor\" stroke-width=\"2\"></circle>\n            <path d=\"M15.5 15.5L21 21\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"></path>\n        </svg>\n    ");
     Lampa.Template.add('cub_iptv_icon_all', "\n        <svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 512 512\" xml:space=\"preserve\">\n            <path fill=\"currentColor\" d=\"M469.333,85.333H42.667C19.14,85.333,0,104.474,0,128v256c0,23.526,19.14,42.667,42.667,42.667h426.667\n                c23.526,0,42.667-19.141,42.667-42.667V128C512,104.474,492.86,85.333,469.333,85.333z M469.333,384H42.667V128h426.667V384z\"></path>\n            <rect x=\"106.667\" y=\"170.667\" width=\"170.667\" height=\"110\" fill=\"currentColor\"></rect>\n            <rect x=\"106.667\" y=\"320\" width=\"298.667\" height=\"21.333\" fill=\"currentColor\"></rect>\n        </svg>\n    ");
+    Lampa.Template.add('cub_iptv_icon_adult', "\n        <svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\" xml:space=\"preserve\">\n            <circle cx=\"256\" cy=\"184\" r=\"76\" fill=\"currentColor\"/>\n            <path fill=\"currentColor\" d=\"M112 448c0-79.5 64.5-144 144-144s144 64.5 144 144H112z\"/>\n        </svg>\n    ");
+    Lampa.Template.add('cub_iptv_icon_back', "\n        <svg version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\" xml:space=\"preserve\">\n            <path fill=\"none\" stroke=\"currentColor\" stroke-width=\"48\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M336 96L176 256l160 160\"/>\n        </svg>\n    ");
     Lampa.Template.add('cub_iptv_hud', "\n        <div class=\"iptv-hud\">\n            <div class=\"iptv-hud__content\">\n                <div class=\"iptv-hud__menu\"></div>\n                <div class=\"iptv-hud__program\"></div>\n            </div>\n        </div>\n    ");
     Lampa.Template.add('cub_iptv_channel_main_board', "\n        <div class=\"iptv-channel iptv-channel--main selector layer--visible layer--render\">\n            <div class=\"iptv-channel__body\">\n                <img class=\"iptv-channel__ico\">\n            </div>\n        </div>\n    ");
     Lampa.Template.add('settings_iptv_guide', "<div>\n        <div class=\"settings-param selector\" data-type=\"toggle\" data-name=\"iptv_guide_custom\" data-children=\"use_custom_guide\">\n            <div class=\"settings-param__name\">#{iptv_param_guide_custom_title}</div>\n            <div class=\"settings-param__value\"></div>\n            <div class=\"settings-param__descr\">#{iptv_param_guide_custom_descr}</div>\n        </div>\n        <div data-parent=\"use_custom_guide\">\n            <div class=\"settings-param selector\" data-type=\"input\" data-name=\"iptv_guide_url\" placeholder=\"#{torrent_parser_set_link}\">\n                <div class=\"settings-param__name\">#{settings_parser_jackett_link}</div>\n                <div class=\"settings-param__value\"></div>\n                <div class=\"settings-param__descr\">#{iptv_param_guide_url_descr}</div>\n            </div>\n            <div class=\"settings-param selector\" data-type=\"select\" data-name=\"iptv_guide_save\">\n                <div class=\"settings-param__name\">#{iptv_param_guide_save_title}</div>\n                <div class=\"settings-param__value\"></div>\n                <div class=\"settings-param__descr\">#{iptv_param_guide_save_descr}</div>\n            </div>\n            <div class=\"settings-param selector\" data-type=\"select\" data-name=\"iptv_guide_interval\">\n                <div class=\"settings-param__name\">#{iptv_param_guide_interval_title}</div>\n                <div class=\"settings-param__value\"></div>\n                <div class=\"settings-param__descr\">#{iptv_param_guide_interval_descr}</div>\n            </div>\n            <div class=\"settings-param selector\" data-type=\"toggle\" data-name=\"iptv_guide_update_after_start\">\n                <div class=\"settings-param__name\">#{iptv_param_guide_update_after_start}</div>\n                <div class=\"settings-param__value\"></div>\n            </div>\n            <div class=\"settings-param selector settings-param--button update-guide-now\" data-static=\"true\">\n                <div class=\"settings-param__name\">#{iptv_param_guide_update_now}</div>\n            </div>\n            <div class=\"settings-param update-guide-status\" data-static=\"true\">\n                <div class=\"settings-param__name\">#{iptv_guide_status_finish}</div>\n                <div class=\"settings-param__value\">#{iptv_guide_status_noupdates}</div>\n            </div>\n        </div>\n    </div>");
