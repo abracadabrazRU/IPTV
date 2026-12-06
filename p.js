@@ -621,7 +621,7 @@
     }
   };
   var AutoGroups = {
-    order: ['', 'Федеральные', 'Новостные', 'Кино', 'Кинозалы', 'Детские', 'Развлекательные', 'Познавательные', 'Музыка', 'Спорт', 'Региональные', 'Религиозные', 'Прочие'],
+    order: ['', 'Федеральные', 'Новостные', 'Кино и Сериалы', 'Кинозалы (Авторские)', 'Детские', 'Развлекательные', 'Познавательные', 'Музыка', 'Спорт', 'Региональные', 'Религиозные', 'Прочие'],
     _cache: {},
     rx: function rx(tokens) {
       var parts = [];
@@ -637,17 +637,17 @@
       if (this.rules) return this.rules;
       var rx = this.rx;
       this.rules = [
-        [rx(['мульт','мультипликац','анимац','картун','картон','kartoon','детск','дети','детям','карусель','дисней','disney','никелодеон','nickelodeon','cartoon','gulli','boomerang','tiji','аниме','малыш','беби','baby','kids','junior','#мама','gametoon','фиксик','смешарик','барбоскин','лунтик','маша и медведь','щенячий','свинка пеппа','три кота','ну, погоди','том и джерри','губка боб','чип и дейл','утиные','союзмульт','ералаш','рыжий','#о!','мультиландия','мультимузыка','киномульт','venera','радость моя','тамыр','шаян','чижик','лёва','типтоп','сказки зайки','в гостях у сказки','капитан фантастика']), 'Детские'],
-        [rx(['муз-тв','муз тв','#муз','музык','music','#mtv','шансон','европа плюс','радио','trace','mezzo','bridge','#маэстро','songtv','lo-?fi','ру\\.тв','ru\\.tv','жара','mcm','nrj','viva','deluxe','#рок','#rock','#рэп','#rap','#метал','#metal','#хит','#hit','ретро','retro','диско','джаз','jazz','концерт','караоке','курай','maidan','о2тв','страна тв','восток тв','жар птица','plan_b']), 'Музыка'],
-        [rx(['матч','футбол','хоккей','бокс','бойцов','борьб','спорт','#кхл','ufc','wwe','boxing','fight','eurosport','сетанта','setanta','теннис','tennis','биатлон','фигурн','гольф','golf','снукер','дартс','geo super','okko','окко','dazn','espn','bein','sky sport','arena sport','удар','#мяч','волейбол','старт','триколор спорт','vip sport','pimple','fint ga','betking','fuel tv','extreme sports','red bull']), 'Спорт'],
-        [rx(['кинопремьер','кинопоказ','кинокомеди','кинохит','многосерийн','родное кино','наше кино','дом кино','иллюзион','кинозал','зал [0-9]+','киносерия']), 'Кинозалы'],
-        [rx(['кино','фильм','movie','cinema','сериал','синема','tv1000','kino','#высоцкий','рязанов','ностальг','amedia','viju','hbo','netflix','marvel','#dc','bcu','cineman','yosso','veles','tviksel','strahtv','citrus','magic','eye ','fresh ','top ','pg ','ms ','vf ','mm ','z!','криминал','ужас','боевик','триллер','фантастик','драма','мелодрам','вестерн','катастроф','детекти','мистик','мифолог','нуар','советск','ссср','роскино','оскар','шедевр','мосфильм','ленфильм','гарри поттер','сваты','универ','интерны','след','солдаты','воронины','друзья','симпсоны','гриффины','доктор хаус','игра престолов','ходячие','чернобыль','сашатаня','реальные пацаны','полицейский с рубл','кухня','ольга','нст','дорама','сапфир','кинеко','лавстори','душевное','любимое','остросюжетное','страшное','шокирующее','победа','наше новое','советская киноклассика']), 'Кино'],
-        [rx(['da vinci','вегетариан','космическ','психолог','здоров','загородн','#успех','кто есть кто','#патриот','#ратник','мир вокруг','#орел и решка','драйв','#арсенал','зоопарк','аппетит','журнал','#повар','rt ?док','rt ?doc','discovery','nat ?geo','national geo','animal planet','истори','наук','познан','знани','365 дней','техно','техник','#охот','рыбал','кулинар','готовим','усадьба','#дача','#авто','путешеств','travel','вокруг света','планета','загадки','тайн','природ','животн','explor','documentar','мода','#еда','вкусн','макромир','микромир','мегамир','оружие','стройк','егэ','бобёр','бобер','дикий','дикая','моя планета','моя стихия','поехали','телекафе','точка отрыва','tlc','hgtv','investigation','океан','нано','terra','museum','food','outdoor','вопросы и ответы','глазами туриста','диалоги о рыбалке','доктор','домашние животные','живи','зоо тв','криминальное','кто куда','мужской','наша сибирь','наша тема','пёс и ко','про бизнес','ржд тв','т24','тбв','точка\\.рф','трофей','успех']), 'Познавательные'],
-        [rx(['рбк','извести','вести','вестник','news','новост','cnn','bbc','#dw','deutsche welle','france 24','al ?jazeera','дождь','деловой','бизнес','business','bloomberg','информ','rtvi','настоящее время','лдпр','красная линия','#вместе-?рф','москва 24','euronews','cgtn','nhk','экоспаскоми','центральное телевидение','крик тв']), 'Новостные'],
-        [rx(['#че','#ю','2x2','#тв ?-?3','#тнт4','пятниц','#суббота','юмор','шоу','позитив','сарафан','смех','анекдот','прикол','#квн','каламбур','маски шоу','уральские пельмени','однажды в россии','баня','ключ','солнце','театр','лапки live','женский журнал','большой эфир','продвижение','gags']), 'Развлекательные'],
+        [rx(['мульт','мультипликац','анимац','картун','картон','kartoon','детск','дети','детям','карусель','дисней','disney','никелодеон','nickelodeon','cartoon','gulli','boomerang','tiji','аниме','малыш','беби','baby','kids','junior','gametoon','фиксик','смешарик','барбоскин','лунтик','маша и медведь','щенячий','свинка пеппа','три кота','ну, погоди','том и джерри','губка боб','чип и дейл','утиные','союзмульт','ералаш','рыжий','#о!','мультиландия','мультимузыка','киномульт','venera','радость моя','тамыр','шаян','чижик','лёва','типтоп','сказки зайки','в гостях у сказки','капитан фантастика','duck tv','jimjam','nick jr','nicktoons','kinokazka','тооку','кроха','скуби-ду','далматинец','аладдин','вспыш','вуди вудпекер','даша-путешественница','енот','крепыш','леди баг','микки маус','мишки гамми','простоквашино','пчёлка майя','рапунцель','розовая пантера','смурфик','суперкрошки','тимон и пумба']), 'Детские'],
+        [rx(['муз-тв','муз тв','#муз','музык','music','#mtv','шансон','европа плюс','радио','trace','mezzo','bridge','#маэстро','songtv','lo-?fi','ру\.тв','ru\.tv','жара','mcm','nrj','viva','deluxe','#рок','#rock','#рэп','#rap','#метал','#metal','#хит','#hit','ретро','retro','диско','джаз','jazz','концерт','караоке','курай','maidan','о2тв','страна тв','восток тв','жар птица','plan_b','aiva','1hd','fon music','stingray','v2beat','балет опера','магнитофон','dj set','britney','jackson','modern talking','король и шут','музсоюз','хит-парад','dance tv','deejay','kiss kiss','kronehit','rfm','now 80s']), 'Музыка'],
+        [rx(['матч','футбол','хоккей','бокс','бойцов','борьб','спорт','#кхл','ufc','wwe','boxing','fight','eurosport','сетанта','setanta','теннис','tennis','биатлон','фигурн','гольф','golf','снукер','дартс','geo super','okko','окко','dazn','espn','bein','sky sport','arena sport','удар','#мяч','волейбол','старт','триколор спорт','vip sport','pimple','fint ga','betking','fuel tv','extreme sports','red bull','qazsport','qsport','живи!','живи активно','russian extreme','mma-tv','sportcast','sr sport','be on edge','v sport','vital sport','tivibu','tnt sports','tring sport','trt spor','cytavision','eleven sports','fox sports','magenta sport','nova sport','spor smart','canal 11','liverpool','benfica']), 'Спорт'],
+        [rx(['^bcu ','^cineman','^yosso','^veles','^tviksel','^strahtv','^citrus','^magic ','^eye ','^fresh ','^top ','^pg ','^ms ','^vf ','^mm ','^z!','^box ','^liberty ','^mytv','^kinojam','^vhs-ка','зал [0-9]+','кинозал']), 'Кинозалы (Авторские)'],
+        [rx(['кино','фильм','movie','cinema','сериал','синема','tv1000','kino','рязанов','ностальг','amedia','viju','hbo','netflix','marvel','#dc','\\.black','\\.red','\\.sci-fi','4ever','9-1-1','bollywood','detectivejam','familyjam','#fan','flixsnip','#fx','hd media','hollywood','now series','saga tv','scream','shot tv','start air','sumiko','trash','ultra hd cinema','vesna','viasat','блокбастер','госфильмофонд','день победы','дом кино','дорама','душевное','еврокино','иллюзион','индийское','#индия','камеди','кинеко','кион хит','комедийное','#комедия','лавстори','любимое','мир сериала','мосфильм','мужское','наше hd','наше мужское','наше новое','#нст','нтв хит','остросюжетное','победа','премиальное','про любовь','родное кино','романтичное','русский бестселлер','русский детектив','русский иллюзион','русский роман','сапфир','советская киноклассика','страшное','тв 21','твое тв','феникс плюс','хит hd','шокирующее']), 'Кино и Сериалы'],
+        [rx(['da vinci','вегетариан','космическ','психолог','здоров','загородн','#успех','кто есть кто','#патриот','#ратник','мир вокруг','#орел и решка','драйв','#арсенал','зоопарк','аппетит','журнал','#повар','rt ?док','rt ?doc','discovery','nat ?geo','national geo','animal planet','истори','наук','познан','знани','365 дней','техно','техник','#охот','рыбал','кулинар','готовим','усадьба','#дача','#авто','путешеств','travel','вокруг света','планета','загадки','тайн','природ','животн','explor','documentar','мода','#еда','вкусн','оружие','стройк','егэ','бобёр','бобер','дикий','дикая','моя планета','моя стихия','поехали','телекафе','точка отрыва','tlc','hgtv','investigation','океан','нано','terra','museum','food','outdoor','вопросы и ответы','глазами туриста','диалоги о рыбалке','доктор','домашние животные','зоо тв','криминальное','кто куда','мужской','наша сибирь','наша тема','пёс и ко','про бизнес','ржд тв','т24','тбв','точка\\.рф','трофей','успех','big planet','curiosity','english class','english club','fashion','home 4k','love nature','#nano','rtg','sea tv','univer tv','world fashion','#арт','большая азия','#вкус','#время','калейдоскоп','конгресс тв','#кухня','#легенда','#мама','наше наследие','нтв право','нтв стиль','первый российский национальный','#тайна']), 'Познавательные'],
+        [rx(['рбк','извести','вести','вестник','news','новост','cnn','bbc','#dw','deutsche welle','france 24','al ?jazeera','дождь','деловой','бизнес','business','bloomberg','информ','rtvi','настоящее время','лдпр','красная линия','#вместе-?рф','москва 24','euronews','cgtn','nhk','экоспаскоми','центральное телевидение','крик тв','#rt','инфоканал','ртр планета']), 'Новостные'],
+        [rx(['#че','#ю','2x2','#тв ?-?3','#тнт4','пятниц','#суббота','юмор','шоу','позитив','сарафан','смех','анекдот','прикол','#квн','каламбур','маски шоу','уральские пельмени','однажды в россии','баня','ключ','солнце','театр','лапки live','женский журнал','большой эфир','продвижение','gags','dtx','epic','luxury','myzen','quadro','зал суда','перец','плюс/минус 16','ю тв']), 'Развлекательные'],
         [rx(['#первый','#россия','#нтв','#тнт(?! ?4)','#рен ?тв','ren ?tv','#пятый','#звезда','#стс','домашний','#мир','твц','#тв ?-?ц','#отр','культура','#тв ?центр','санкт','ртр']), 'Федеральные'],
         [rx(['спас','#союз','никея','православ','христиан','церков','псалм','молитв','gospel','ewtn','#cbn','радонеж','#вера','#бог','коран','мусульман','намаз','мечет','islam','#собор','#храм','#надежда','хузур','#открытый мир','gnc']), 'Религиозные'],
-        [rx(['архыз','мурманск','кубан','#дон','тверь','вятка','саратов','волгоград','приморь','крым','севастопол','белгород','липецк','#тула','рязан(?!ов)','пермь','челябинск','красноярск','иркутск','владивосток','воронеж','#орел(?! и решка)','брянск','тамбов','курск','смоленск','псков','новгород','хабаровск','#омск','#томск','тюмень','новосибирск','краснодар','#ростов','самар','#уфа','башкир','татар','#чуваш','мордов','#коми','якут','камчатк','сахалин','#амур','#алтай','бурят','калмык','дагестан','чечн','ингуш','кабардин','осет','адыг','карача','карел','архангельск','вологод','череповец','костром','ярослав','иваново','владимир(?! vysotsk|аский)','нижний новгород','казан','екатеринбург','магнитогорск','сургут','ханты','ямал','оренбург','урган','ульяновск','пенз','#киров','сыктывкар','ставропол','астрахан','#обл','области','регион','губерни','местн','городск','#город','тв-ком','тв ком','аист','#360','360°','#бст','#бтк','#отв','#твк','прима']), 'Региональные']
+        [rx(['архыз','мурманск','кубан','#дон','тверь','вятка','саратов','волгоград','приморь','крым','севастопол','белгород','липецк','#тула','рязан(?!ов)','пермь','челябинск','красноярск','иркутск','владивосток','воронеж','#орел(?! и решка)','брянск','тамбов','курск','смоленск','псков','новгород','хабаровск','#омск','#томск','тюмень','новосибирск','краснодар','#ростов','самар','#уфа','башкир','татар','#чуваш','мордов','#коми','якут','камчатк','сахалин','#амур','#алтай','бурят','калмык','дагестан','чечн','ингуш','кабардин','осет','адыг','карача','карел','архангельск','вологод','череповец','костром','ярослав','иваново','владимир(?! vysotsk|аский)','нижний новгород','казан','екатеринбург','магнитогорск','сургут','ханты','ямал','оренбург','урган','ульяновск','пенз','#киров','сыктывкар','ставропол','астрахан','#обл','области','регион','губерни','местн','городск','#город','тв-ком','тв ком','аист','#360','360°','#бст','#бтк','#отв','#твк','прима','точка тв']), 'Региональные']
       ];
       return this.rules;
     },
@@ -658,7 +658,7 @@
         [rx(['спорт']), 'Спорт'],
         [rx(['музык']), 'Музыка'],
         [rx(['мульт','детск','детям','дети']), 'Детские'],
-        [rx(['кино']), 'Кино'],
+        [rx(['кино']), 'Кино и Сериалы'],
         [rx(['новост','news','информ']), 'Новостные'],
         [rx(['познав','документ','наук','образов']), 'Познавательные'],
         [rx(['развлек','юмор']), 'Развлекательные'],
@@ -1332,6 +1332,77 @@
       var p = this.all();
       if (group) p[base] = group; else delete p[base];
       Compat.set('iptv_channel_moves', p);
+    },
+    remove: function remove(base) {
+      var p = this.all();
+      delete p[base];
+      Compat.set('iptv_channel_moves', p);
+    },
+    removeAll: function removeAll() {
+      Compat.set('iptv_channel_moves', {});
+    },
+    showSelect: function showSelect(chans) {
+      var p = this.all();
+      var keys = Object.keys(p);
+      if (!keys.length) return Compat.noty(Lampa.Lang.translate('iptv_moves_empty'));
+      var by_group = {};
+      var order = [];
+      keys.forEach(function (k) {
+        var grp = p[k];
+        if (!grp) return;
+        var cname = k;
+        if (Array.isArray(chans)) {
+          for (var i = 0; i < chans.length; i++) {
+            var b = chans[i]._dedup_base || (chans[i]._dedup_info && chans[i]._dedup_info.base) || (Dedup.info(chans[i].name) || {}).base;
+            if (b == k) { cname = Utils.clearChannelName(chans[i].name) || chans[i].name; break; }
+          }
+        }
+        if (!by_group[grp]) { by_group[grp] = []; order.push(grp); }
+        by_group[grp].push({ title: cname, base: k });
+      });
+      var idx = {};
+      for (var i = 0; i < AutoGroups.order.length; i++) idx[AutoGroups.order[i]] = i;
+      order.sort(function (a, b) {
+        var ao = AutoGroups.isAdultSub(a) ? 10000 + AutoGroups.adultOrderIdx(a) : (AutoGroups.isAdultGroup(a) ? 9999 : (idx[a] !== undefined ? idx[a] : 900));
+        var bo = AutoGroups.isAdultSub(b) ? 10000 + AutoGroups.adultOrderIdx(b) : (AutoGroups.isAdultGroup(b) ? 9999 : (idx[b] !== undefined ? idx[b] : 900));
+        if (ao !== bo) return ao - bo;
+        return a < b ? -1 : a > b ? 1 : 0;
+      });
+      var fitems = order.map(function (folder) {
+        return { title: folder, sub: Lampa.Lang.translate('iptv_cats_count') + ': ' + by_group[folder].length, folder: folder };
+      });
+      fitems.unshift({ title: Lampa.Lang.translate('iptv_moves_reset_all') + ' (' + keys.length + ')', resetall: true });
+      Lampa.Select.show({
+        title: Lampa.Lang.translate('iptv_moves_list'),
+        items: fitems,
+        onSelect: function onSelect(sel) {
+          if (sel.resetall) {
+            Moves.removeAll();
+            Compat.noty(Lampa.Lang.translate('iptv_moves_reset_done'));
+            if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
+            return;
+          }
+          var list = by_group[sel.folder].slice();
+          var citems = list.slice();
+          if (list.length > 1) citems.unshift({ title: Lampa.Lang.translate('iptv_moves_reset_folder') + ' (' + list.length + ')', resetfolder: true });
+          Lampa.Select.show({
+            title: sel.folder,
+            items: citems,
+            onSelect: function onSelect(sel2) {
+              if (sel2.resetfolder) {
+                list.forEach(function (it) { Moves.remove(it.base); });
+                Compat.noty(Lampa.Lang.translate('iptv_moves_reset_done'));
+              } else {
+                Moves.remove(sel2.base);
+                Compat.noty(Lampa.Lang.translate('iptv_move_reset'));
+              }
+              if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
+            },
+            onBack: function onBack() {}
+          });
+        },
+        onBack: function onBack() {}
+      });
     },
     apply: function apply(channels) {
       var p = this.all();
@@ -2763,7 +2834,9 @@
                 Compat.noty(Lampa.Lang.translate('iptv_channel_hidden_noty'));
                 if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
               } else if (a.type == 'move') {
-                var targets = [Lampa.Lang.translate('iptv_move_auto')].concat(AutoGroups.order.slice(1));
+                var autoOn = Compat.field('iptv_auto_groups', true) !== false;
+                var baseList = autoOn ? AutoGroups.order.slice(1) : CatCache.order.filter(function (g) { return g && !AutoGroups.isAdultGroup(g) && !AutoGroups.isAdultSub(g); });
+                var targets = [Lampa.Lang.translate('iptv_move_auto')].concat(baseList);
                 var srcg = element._group_original || '';
                 if (srcg && targets.indexOf(srcg) < 0) targets.push(srcg);
                 var mitems = targets.map(function (g) {
@@ -2998,6 +3071,7 @@
           hd_lb.addClass('lb').text(hd.toUpperCase());
           this.play.append(hd_lb);
         }
+
         this.play.append(group);
       }
     }, {
@@ -3478,40 +3552,7 @@
                     } else if (a.type == 'hch') {
                       HiddenChannels.showSelect();
                     } else if (a.type == 'moves') {
-                      var m_all = Moves.all();
-                      var m_keys = Object.keys(m_all);
-                      if (!m_keys.length) {
-                        _this.toggle();
-                        return Compat.noty(Lampa.Lang.translate('iptv_moves_empty'));
-                      }
-                      var m_chans = data.playlist.channels;
-                      var m_items = [{ title: Lampa.Lang.translate('iptv_moves_reset_all'), resetall: true }];
-                      m_keys.forEach(function (k) {
-                        var cname = k;
-                        for (var i = 0; i < m_chans.length; i++) {
-                          var b = m_chans[i]._dedup_base || (m_chans[i]._dedup_info && m_chans[i]._dedup_info.base) || (Dedup.info(m_chans[i].name) || {}).base;
-                          if (b == k) { cname = m_chans[i].name; break; }
-                        }
-                        m_items.push({ title: cname + ' \u2192 ' + m_all[k], base: k });
-                      });
-                      Lampa.Select.show({
-                        title: Lampa.Lang.translate('iptv_moves_list'),
-                        items: m_items,
-                        onSelect: function onSelect(sel) {
-                          _this.toggle();
-                          if (sel.resetall) {
-                            Compat.set('iptv_channel_moves', {});
-                          } else {
-                            var p = Moves.all();
-                            delete p[sel.base];
-                            Compat.set('iptv_channel_moves', p);
-                            Compat.noty(Lampa.Lang.translate('iptv_move_reset'));
-                          }
-                          if (sel.resetall) Compat.noty(Lampa.Lang.translate('iptv_moves_reset_done'));
-                          if (window.cub_iptv_rebuild) window.cub_iptv_rebuild();
-                        },
-                        onBack: _this.toggle.bind(_this)
-                      });
+                      Moves.showSelect(window.cub_iptv_raw_channels || data.playlist.channels);
                     }
                   },
                   onBack: _this.toggle.bind(_this)
@@ -3858,7 +3899,8 @@
         locked.toggleClass('active', Boolean(Locked.find(Locked.format('channel', this.original))));
         var movebtn = this.button(Lampa.Template.get('cub_iptv_icon_group', {}, true), Lampa.Lang.translate('iptv_move_select'), function () {
           var pname = Lampa.Controller.enabled().name;
-          var targets = [Lampa.Lang.translate('iptv_move_auto')].concat(AutoGroups.order.slice(1));
+          var autoOn = Compat.field('iptv_auto_groups', true) !== false;
+          var targets = [Lampa.Lang.translate('iptv_move_auto')].concat(autoOn ? AutoGroups.order.slice(1) : CatCache.order.filter(function (g) { return g && !AutoGroups.isAdultGroup(g) && !AutoGroups.isAdultSub(g); }));
           var srcg = _this.original._group_original || '';
           if (srcg && targets.indexOf(srcg) < 0) targets.push(srcg);
           Lampa.Select.show({
@@ -3997,6 +4039,7 @@
 
     return HUDProgram;
   }();
+
   var HUD = function () {
     function HUD(channel, program) {
       _classCallCheck(this, HUD);
@@ -4085,6 +4128,7 @@
         if (data && data.playlist) {
           if (!this.raw_channels && Array.isArray(data.playlist.channels)) {
             this.raw_channels = data.playlist.channels.slice();
+            window.cub_iptv_raw_channels = this.raw_channels;
             if (this.raw_channels.length) Guide.setChannels(this.raw_channels);
           }
           if (this.raw_channels) {
@@ -5548,6 +5592,12 @@
     Lampa.SettingsApi.addParam({
       component: 'iptv',
       param: { type: 'button' },
+      field: { name: Lampa.Lang.translate('iptv_moves_list') },
+      onChange: function onChange() { Moves.showSelect(window.cub_iptv_raw_channels); }
+    });
+    Lampa.SettingsApi.addParam({
+      component: 'iptv',
+      param: { type: 'button' },
       field: { name: Lampa.Lang.translate('iptv_hidden_title') },
       onChange: function onChange() { HiddenChannels.showSelect(); }
     });
@@ -5676,6 +5726,7 @@
       iptv_group_hidden_empty: { ru: 'Скрытых категорий нет', en: 'No hidden categories' },
       iptv_moves_list: { ru: 'Перемещённые каналы', en: 'Moved channels' },
       iptv_moves_reset_all: { ru: 'Сбросить все перемещения', en: 'Reset all moves' },
+      iptv_moves_reset_folder: { ru: 'Сбросить все в папке', en: 'Reset all in folder' },
       iptv_moves_empty: { ru: 'Перемещённых каналов нет', en: 'No moved channels' },
       iptv_moves_reset_done: { ru: 'Перемещения сброшены', en: 'Moves reset' },
       iptv_request_error: { ru: 'Ошибка запроса', en: 'Request error' },
