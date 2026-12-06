@@ -5366,8 +5366,6 @@
       'body.iptv-design-large .iptv-channel{height:5.8em;border-radius:1em}',
       'body.iptv-design-large .iptv-channel__logo-box{width:4.1em;height:4.1em;border-radius:0.8em;margin-right:1em}',
       'body.iptv-design-large .iptv-channel__name{font-size:1.25em}body.iptv-design-large .iptv-channel__prog{font-size:0.95em;margin-top:0.35em}',
-      'body.iptv-design-tiles .iptv-channel__logo-box{width:3.4em;height:3.4em;margin:0 0 0.45em 0}body.iptv-design-tiles .iptv-channel__title-row{justify-content:center;max-width:100%}',
-      'body.iptv-design-tiles .iptv-channel__prog,body.iptv-design-tiles .iptv-channel__progress{display:none}',
       'body.iptv-design-grid3 .iptv-content__menu,body.iptv-design-grid4 .iptv-content__menu{width:24%;padding-right:2em}',
       'body.iptv-design-grid3 .iptv-content__channels,body.iptv-design-grid4 .iptv-content__channels{width:44%}',
       'body.iptv-design-grid3 .iptv-content__details,body.iptv-design-grid4 .iptv-content__details{width:32%;padding-left:2em}',
@@ -5963,7 +5961,7 @@
 
   function startPlugin() {
     window.plugin_iptv_ready = true;
-    document.body.classList.add("iptv-design-" + Compat.field("iptv_card_design", "grid3"));
+    try { if (document.body) document.body.classList.add("iptv-design-" + Compat.field("iptv_card_design", "grid3")); } catch (e) {}
     __iptvWatch();
     var manifest = {
       type: 'video',
@@ -6028,7 +6026,7 @@
         });
       });
       $('.menu .menu__list').eq(0).append(button);
-      $('body').append(Lampa.Template.get('cub_iptv_style', {}, true));
+      $('body').append(Lampa.Template.get('cub_iptv_style', {}, true)); document.body.classList.add("iptv-design-" + Compat.field("iptv_card_design", "grid3"));
     }
 
     Lang$1.init();
